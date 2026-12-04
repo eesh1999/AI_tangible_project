@@ -144,6 +144,128 @@
       z-index: 2;
     }
 
+    /* =====================================================
+       ANIMATED SIDE TEAM CREDITS BADGE IN HERO
+       ===================================================== */
+    .hero-team-sidebar {
+      position: absolute;
+      left: 6vw;
+      bottom: 3.4rem;
+      z-index: 10;
+      text-align: left;
+      padding-left: 1.15rem;
+      border-left: 1.5px solid var(--ink-black);
+      opacity: 0;
+      transform: translateX(-28px);
+      animation: teamSlideIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+    }
+    .hero-team-sidebar::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 0;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--ink-black);
+      animation: teamPulse 2.4s ease-in-out infinite;
+    }
+    .team-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.18rem;
+    }
+    .team-title {
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-black);
+      line-height: 1.15;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .team-spark {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: #9c7a54;
+      animation: sparkFlash 2.6s ease-in-out infinite;
+    }
+    .team-members-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+    .team-members-list li {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-body);
+      opacity: 0;
+      transform: translateX(-14px);
+      animation: memberReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .team-members-list li:nth-child(1) { animation-delay: 0.65s; }
+    .team-members-list li:nth-child(2) { animation-delay: 0.82s; }
+    .team-members-list li:nth-child(3) { animation-delay: 0.99s; }
+    .team-members-list li:nth-child(4) { animation-delay: 1.16s; }
+    .team-members-list li:hover {
+      color: var(--ink-black);
+    }
+
+    @keyframes teamSlideIn {
+      0% { opacity: 0; transform: translateX(-28px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes memberReveal {
+      0% { opacity: 0; transform: translateX(-14px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes teamPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(20, 20, 19, 0.35); }
+      50% { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(20, 20, 19, 0); }
+    }
+    @keyframes sparkFlash {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @media (max-width: 1020px) {
+      .hero-team-sidebar {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        margin: 1.5rem auto 0.2rem;
+        text-align: center;
+        padding-left: 0;
+        padding-top: 0.85rem;
+        border-left: none;
+        border-top: 1px solid var(--border-hairline);
+      }
+      .hero-team-sidebar::before {
+        display: none;
+      }
+      .team-title {
+        justify-content: center;
+      }
+      .team-members-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem 1rem;
+      }
+    }
+
     /* 3D Interactive Studio Product in Hero */
     .hero-3d-stage {
       perspective: 1500px;
@@ -920,6 +1042,18 @@
     <h1 class="hero-big-title">SYBIL</h1>
     <p class="hero-sub-caption">AI-Powered Physical Oracle</p>
 
+    <!-- Animated Side Team Credits Badge -->
+    <aside class="hero-team-sidebar" aria-label="Project Team Credits">
+      <div class="team-eyebrow">Made By</div>
+      <div class="team-title">Team Electric Schock</div>
+      <ul class="team-members-list">
+        <li>Aniruddha D</li>
+        <li>Eeshitvaa</li>
+        <li>Manjot</li>
+        <li>Natasha</li>
+      </ul>
+    </aside>
+
     <!-- Interactive 3D Multi-Plane Hardware Unit (Matching Original Cabinet Model) -->
     <div class="hero-3d-stage">
       <div class="oracle-3d-unit" id="heroUnit3D">
@@ -1501,7 +1635,7 @@
             <button class="c-dot" onclick="goToSlide('carousel-final', 3)"></button>
           </div>
         </div>
-      <h3 class="editorial-kicker">Looking Forward</h3><p>The project reinforced that form, interaction and electronics cannot be resolved independently in a physical AI product. Prototyping made hardware reliability, wiring, packaging and service access part of the design problem ,not just engineering details added after the form was complete.</p><p>A future iteration could continue refining the enclosure, internal organisation and interaction through further physical testing. Those opportunities are intentionally framed as future work rather than presented as outcomes that have already been validated.</p></div>
+      <h3 class="editorial-kicker">Looking Forward</h3><p>The project reinforced that form, interaction and electronics cannot be resolved independently in a physical AI product. Prototyping made hardware reliability, wiring, packaging and service access part of the design problem—not just engineering details added after the form was complete.</p><p>A future iteration could continue refining the enclosure, internal organisation and interaction through further physical testing. Those opportunities are intentionally framed as future work rather than presented as outcomes that have already been validated.</p></div>
     </section>
 
   </main>
