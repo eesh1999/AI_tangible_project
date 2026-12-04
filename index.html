@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYBIL — AI-Powered Physical Oracle | Product Design Case Study</title>
+  <!-- Fonts: Cormorant Garamond (Sculptural Architectural Serif) & Plus Jakarta Sans (Warm Humanist Industrial Design Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-white: #ffffff;
+      --bg-offwhite: #f6f6f4;
+      --bg-hero-grey: #e5e5e2;
+      --ink-black: #141413;
+      --ink-body: #3d3d3b;
+      --ink-light: #7c7c78;
+      --border-hairline: #e4e4e0;
+      
+      /* Subtle Crystal State Light (Only inside the 3D crystal diffuser) */
+      --crystal-core: #e6dcf5;
+      --crystal-halo: rgba(200, 175, 245, 0.55);
+
+      /* Humanist Design Typography Variables */
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-white);
+      color: var(--ink-black);
+      font-family: var(--font-sans);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+
+    /* =====================================================
+       TOP MINIMAL PORTFOLIO NAVBAR (ARVIND SANJEEV STYLE)
+       ===================================================== */
+    .site-nav {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 6vw;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .designer-name {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-black);
+      text-decoration: none;
+    }
+    .nav-menu {
+      display: flex;
+      gap: 2.4rem;
+      list-style: none;
+    }
+    .nav-menu a {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-black);
+      text-decoration: none;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    .nav-menu a:hover {
+      opacity: 1;
+    }
+
+    /* =====================================================
+       FULL-BLEED STUDIO HERO (CRISP PURE WHITE GALLERY STUDIO)
+       ===================================================== */
+    .hero-banner {
+      min-height: 94vh;
+      padding-top: 6.2rem;
+      padding-bottom: 3.2rem;
+      background:
+        radial-gradient(circle at 50% 52%, #ffffff 0%, #ffffff 56%, #f8f8f6 82%, #f1f0ec 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+    /* Subtle Studio Pedestal Horizon Glow & Grounding Plane */
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 26%;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(242, 241, 237, 0.65) 100%);
+      pointer-events: none;
+    }
+    .hero-big-title {
+      font-family: var(--font-serif);
+      font-size: clamp(4.2rem, 9.5vw, 7.8rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 0.94;
+      color: var(--ink-black);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-sub-caption {
+      font-family: var(--font-sans);
+      font-size: clamp(0.76rem, 1.1vw, 0.92rem);
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #4a4946;
+      margin-bottom: 1.8rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 3D Interactive Studio Product in Hero */
+    .hero-3d-stage {
+      perspective: 1500px;
+      margin: 0.2rem auto 1.4rem;
+      position: relative;
+      z-index: 2;
+    }
+    .oracle-3d-unit {
+      width: 320px;
+      height: 500px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      cursor: grab;
+    }
+    /* Crisp Studio Floor Contact Shadow on White Cyclorama */
+    .studio-floor-shadow {
+      width: 340px;
+      height: 36px;
+      background:
+        radial-gradient(ellipse at center, rgba(20, 15, 10, 0.34) 0%, rgba(20, 15, 10, 0.14) 45%, rgba(20, 15, 10, 0) 74%);
+      margin: -14px auto 0;
+      transform: rotateX(76deg);
+      pointer-events: none;
+    }
+
+    /* 3D Layers of SYBIL (Antique Bronze & Walnut Cabinet Architecture) */
+    .u-layer-back {
+      position: absolute; inset: 0;
+      transform: translateZ(-26px);
+      filter: drop-shadow(0 22px 28px rgba(18, 13, 9, 0.22));
+    }
+    .u-layer-side-tracery {
+      position: absolute; inset: 0;
+      transform: translateZ(-8px);
+      pointer-events: none;
+    }
+    .u-layer-chamber {
+      position: absolute;
+      top: 174px; left: 70px;
+      width: 180px; height: 178px;
+      background:
+        radial-gradient(circle at 50% 58%, var(--crystal-halo) 0%, rgba(42, 18, 18, 0.45) 48%, #0e0908 82%);
+      border-radius: 4px;
+      transform: translateZ(6px);
+      box-shadow: inset 0 18px 36px #000, inset 0 -14px 24px #070504;
+      transition: background 0.5s ease;
+      overflow: hidden;
+    }
+    .u-chamber-floor {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 26px;
+      background: linear-gradient(180deg, #241913 0%, #3b2a1e 40%, #1c130e 100%);
+      border-top: 1px solid #75563d;
+    }
+    .u-layer-orb {
+      position: absolute;
+      top: 236px; left: 126px;
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      transform: translateZ(34px);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--crystal-core) 58%, #2a1f1a 98%);
+      box-shadow: 0 0 42px var(--crystal-halo), inset 0 0 16px #ffffff;
+      transition: all 0.45s ease;
+    }
+    .u-layer-pedestal {
+      position: absolute;
+      top: 300px; left: 128px;
+      width: 64px; height: 24px;
+      background: linear-gradient(90deg, #1d140e, #5e442f, #2b1e16, #6e5138, #1d140e);
+      border-top: 1.5px solid #9c7a54;
+      border-bottom: 2px solid #120c08;
+      clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+      transform: translateZ(30px);
+    }
+    .u-layer-curtains {
+      position: absolute;
+      top: 174px; left: 68px;
+      width: 184px; height: 178px;
+      transform: translateZ(48px);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
+    }
+    .u-layer-shell {
+      position: absolute; inset: 0;
+      transform: translateZ(64px);
+      pointer-events: none;
+    }
+    .u-layer-ui {
+      position: absolute; inset: 0;
+      transform: translateZ(80px);
+    }
+
+    /* Upper Frieze Recessed Panel (Holds SYBIL Nameplate & Subtle OLED Readout) */
+    .u-frieze-box {
+      position: absolute;
+      top: 115px; left: 78px;
+      width: 164px; height: 42px;
+      background: linear-gradient(180deg, #1c140f 0%, #271c15 50%, #16100c 100%);
+      border: 1.5px solid #7d5e3f;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.85), 0 1px 0 rgba(212, 173, 122, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 8px;
+    }
+    .u-frieze-box::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(176, 137, 94, 0.38);
+      pointer-events: none;
+    }
+    .u-oled-text {
+      font-family: var(--font-serif);
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #ead7bc;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .u-oled-sub {
+      font-family: var(--font-sans);
+      font-size: 0.42rem;
+      color: #b49775;
+      letter-spacing: 0.14em;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Lower Central Bronze Medallion Rotary Knob (Matches Original Render Base) */
+    .u-knob {
+      position: absolute;
+      top: 393px; left: 137px;
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #8c6a46 0%, #4b3624 45%, #231810 78%, #6d5035 100%);
+      border: 2px solid #a68158;
+      box-shadow:
+        0 6px 14px rgba(0,0,0,0.75),
+        inset 0 0 0 4px #241911,
+        inset 0 0 0 5.5px #7c5d3f;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+    }
+    .u-knob:hover {
+      box-shadow:
+        0 8px 18px rgba(0,0,0,0.85),
+        0 0 12px rgba(212, 173, 122, 0.45),
+        inset 0 0 0 4px #241911,
+        inset 0 0 0 5.5px #a8845c;
+    }
+    .u-knob-core {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d3b084 0%, #7d5b3b 65%, #2c1e14 100%);
+      border: 1px solid #cfa97e;
+      position: relative;
+    }
+    .u-knob-tick {
+      position: absolute;
+      top: -11px; left: 50%;
+      transform: translateX(-50%);
+      width: 2px; height: 7px;
+      background: #ebd3b3;
+      border-radius: 1px;
+    }
+
+    /* Minimal Pill State Switcher under Hero Product */
+    .hero-state-pills {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      border-radius: 99px;
+      padding: 4px;
+      gap: 4px;
+      margin-top: 0.5rem;
+      position: relative;
+      z-index: 2;
+    }
+    .h-pill {
+      border: none;
+      background: transparent;
+      padding: 0.42rem 1.05rem;
+      border-radius: 99px;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      color: #444;
+      transition: all 0.2s;
+    }
+    .h-pill.active {
+      background: var(--ink-black);
+      color: #fff;
+    }
+
+    /* =====================================================
+       ARVIND SANJEEV EDITORIAL LAYOUT (LEFT LABEL / RIGHT STREAM)
+       ===================================================== */
+    .editorial-wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 5.5rem 2rem 7.5rem;
+    }
+
+    /* Each Editorial Chapter Row */
+    .chapter-row {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 4rem;
+      margin-bottom: 6rem;
+      align-items: start;
+    }
+
+    /* Left Sticky Margin Title ("The Intro", "How it Works", "The Process") */
+    .chapter-label {
+      position: sticky;
+      top: 6rem;
+      text-align: right;
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      color: var(--ink-black);
+      padding-top: 0;
+    }
+    .chapter-sub-num {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 0.4rem;
+    }
+
+    /* Right Narrative Content Column */
+    .chapter-content {
+      max-width: 740px;
+    }
+    .chapter-content p {
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      line-height: 1.82;
+      color: var(--ink-body);
+      margin-bottom: 1.55rem;
+      font-weight: 300;
+    }
+    .chapter-content p strong {
+      color: var(--ink-black);
+      font-weight: 500;
+    }
+    .chapter-content p em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.16rem;
+      color: var(--ink-black);
+    }
+    .chapter-content code {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      background: var(--bg-offwhite);
+      color: var(--ink-black);
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Featured In / Discipline Metadata Bar */
+    .featured-bar {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--ink-body);
+      margin-bottom: 1.9rem;
+      line-height: 1.75;
+    }
+    .featured-bar strong {
+      font-weight: 500;
+      color: var(--ink-black);
+      margin-right: 0.25rem;
+    }
+    .featured-bar span {
+      text-decoration: underline;
+      text-decoration-color: #c8c8c4;
+      text-underline-offset: 4px;
+      color: var(--ink-black);
+    }
+
+    /* Editorial Pull Quote */
+    blockquote.editorial-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1.48rem;
+      line-height: 1.42;
+      color: var(--ink-black);
+      border-left: 1.5px solid var(--ink-black);
+      padding-left: 1.5rem;
+      margin: 2.25rem 0 2.5rem;
+    }
+
+    /* Bullet Lists */
+    ul.process-bullets {
+      list-style: disc;
+      padding-left: 1.25rem;
+      margin: 1.35rem 0 2.2rem;
+    }
+    ul.process-bullets li {
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      line-height: 1.78;
+      color: var(--ink-body);
+      margin-bottom: 0.75rem;
+      font-weight: 300;
+      padding-left: 0.25rem;
+    }
+    ul.process-bullets li strong {
+      color: var(--ink-black);
+      font-weight: 500;
+    }
+
+    /* =====================================================
+       VIMEO-STYLE VIDEO CONTAINER & FULL-WIDTH PHOTO BLOCKS
+       ===================================================== */
+    .video-player-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141414;
+      position: relative;
+      margin: 0.5rem 0 2.5rem;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-hairline);
+    }
+    .vimeo-chrome-bar {
+      position: absolute;
+      bottom: 14px; left: 14px; right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .vimeo-play-btn {
+      width: 44px; height: 28px;
+      background: rgba(0,0,0,0.85);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.7rem;
+    }
+    .vimeo-scrub-bar {
+      flex: 1;
+      height: 30px;
+      background: rgba(0,0,0,0.82);
+      border-radius: 4px;
+      display: flex; align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+    }
+    .vimeo-progress-line {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.25);
+      position: relative;
+    }
+    .vimeo-progress-line::after {
+      content: "01:44";
+      position: absolute;
+      top: -22px; left: 0;
+      background: #fff; color: #000;
+      font-size: 0.58rem; padding: 1px 5px; border-radius: 2px;
+    }
+    .vimeo-side-icons {
+      position: absolute;
+      top: 14px; right: 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .v-icon {
+      width: 30px; height: 30px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    /* Cutting Mat Grid Backdrop */
+    .cutting-mat-surface {
+      background-color: #d6d4ce;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px);
+      background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    }
+
+    /* =====================================================
+       "HOW IT WORKS" GRAPHICAL HARDWARE DIAGRAM
+       ===================================================== */
+    .hw-diagram-board {
+      width: 100%;
+      padding: 2.75rem 2rem;
+      background: #ebebea;
+      border: 1px solid #d4d4d0;
+      margin: 1.5rem 0 2.5rem;
+      position: relative;
+    }
+    .hw-grid {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr 40px 1fr;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hw-module {
+      background: #ffffff;
+      border: 1.5px solid #111;
+      padding: 1.25rem 0.85rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 4px 4px 0px #111;
+      transition: transform 0.2s;
+    }
+    .hw-module:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #111;
+    }
+    .hw-pill-tag {
+      display: inline-block;
+      background: #111;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      padding: 0.25rem 0.8rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .hw-module-desc {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: #4a4a4a;
+      line-height: 1.45;
+    }
+    .hw-arrow {
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: #111;
+    }
+
+    /* =====================================================
+       WORKING IMAGE CAROUSELS (WITH < > ARROWS & DOTS)
+       ===================================================== */
+    .carousel-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1c1c1e;
+      overflow: hidden;
+      margin: 1.25rem 0 2.25rem;
+      border: 1px solid var(--border-hairline);
+      user-select: none;
+    }
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+      text-align: center;
+    }
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px; height: 42px;
+      background: rgba(17,17,17,0.65);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .carousel-btn:hover { background: #000; }
+    .carousel-btn.prev { left: 16px; }
+    .carousel-btn.next { right: 16px; }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    .c-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s;
+    }
+    .c-dot.active { background: #fff; }
+
+    .slide-tag {
+      position: absolute;
+      top: 16px; left: 18px;
+      background: rgba(0,0,0,0.78);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 3px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================
+       INTERACTIVE 3D EXPLODED CAD MODULE IN PROCESS STREAM
+       ===================================================== */
+    .exploded-3d-card {
+      background: var(--bg-offwhite);
+      border: 1px solid var(--border-hairline);
+      padding: 2rem;
+      margin: 1.75rem 0 2.5rem;
+    }
+    .iso-stage {
+      height: 400px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .iso-stack-3d {
+      width: 210px;
+      height: 210px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(60deg) rotateZ(-38deg);
+    }
+    .iso-plate {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #111;
+      box-shadow: -10px 10px 20px rgba(0,0,0,0.08);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      color: #333;
+      transition: transform 0.15s ease-out;
+    }
+    .iso-plate strong {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #111;
+    }
+
+    /* Compact Technical Spec Table */
+    .clean-spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.75rem 0 2.4rem;
+      font-size: 0.94rem;
+    }
+    .clean-spec-table th, .clean-spec-table td {
+      text-align: left;
+      padding: 0.95rem 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: top;
+      line-height: 1.7;
+    }
+    .clean-spec-table th {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-black);
+      width: 28%;
+      padding-top: 1.05rem;
+    }
+    .clean-spec-table td {
+      font-weight: 300;
+      color: var(--ink-body);
+    }
+    .clean-spec-table td strong {
+      font-weight: 500;
+      color: var(--ink-black);
+    }
+
+    /* REAL HARDWARE COMPONENT GALLERY */
+    .component-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 1.75rem 0 2.5rem;
+    }
+    .component-card {
+      background: #fff;
+      border: 1px solid var(--border-hairline);
+      padding: 0.8rem;
+    }
+    .component-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display:block; background:#e9e9e5; }
+    .component-card h3 { font: 600 0.76rem var(--font-sans); letter-spacing:.09em; text-transform:uppercase; margin:.8rem 0 .35rem; }
+    .component-card p { font-size:.82rem; line-height:1.55; margin:0; color:var(--ink-body); }
+    .media-placeholder { border:1px dashed #aaa; background:linear-gradient(135deg,#f7f7f4,#ecece8); min-height:280px; display:flex; align-items:center; justify-content:center; text-align:center; padding:2rem; color:#777; }
+    @media (max-width: 860px) {
+      .chapter-row {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .chapter-label {
+        position: static;
+        text-align: left;
+        border-bottom: 1px solid var(--border-hairline);
+        padding-bottom: 0.5rem;
+      }
+      .hw-grid {
+        grid-template-columns: 1fr;
+      }
+      .hw-arrow { transform: rotate(90deg); margin: 0.25rem 0; }
+      .nav-menu { display: none; }
+      .component-gallery { grid-template-columns: 1fr; }
+    }
+  
+    .embedded-real-video .vimeo-side-icons,
+    .embedded-real-video .vimeo-chrome-bar { display: none; }
+    .embedded-real-video video { position:absolute; inset:0; }
+  
+    /* SYBIL narrative expansion */
+    .hero-big-title{font-weight:600;letter-spacing:.045em}.u-plaque{font-weight:700;font-size:.64rem}.chapter-label{font-size:1.9rem;font-weight:600}.chapter-content p{font-size:1.04rem;line-height:1.84;font-weight:400}.section-lede{font-family:var(--font-serif)!important;font-size:1.35rem!important;line-height:1.55!important;color:var(--ink-black)!important}.editorial-kicker{font:600 .78rem var(--font-sans);letter-spacing:.15em;text-transform:uppercase;margin:3.2rem 0 1.1rem;padding-top:1.2rem;border-top:1px solid var(--border-hairline)}.media-placeholder{min-height:220px;background:#f2f2ef;border:1px dashed #aaa}.media-placeholder strong{display:block;font:600 .72rem var(--font-sans);letter-spacing:.11em;color:#333}.media-placeholder span{display:block;font:400 .72rem var(--font-sans);margin-top:.45rem;color:#777}.placeholder-grid,.comparison-pair,.failure-media,.form-dev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin:1.25rem 0 2.5rem}.reference-list article{padding:2rem 0;border-top:1px solid var(--border-hairline)}.reference-list article>b{font:600 .78rem var(--font-sans);letter-spacing:.12em;text-transform:uppercase}.reference-list .media-placeholder{margin-top:1rem}.translation-table{border-top:1px solid #111;margin:1.3rem 0 2rem}.translation-table>div{display:grid;grid-template-columns:180px 1fr;gap:1.5rem;padding:.9rem 0;border-bottom:1px solid var(--border-hairline);font-size:.88rem}.concept-entry{padding:2.5rem 0;border-top:1px solid #bbb}.concept-entry h3,.failure-entry h3{font:600 2rem var(--font-serif);margin:.4rem 0 1.2rem}.concept-meta{display:flex;justify-content:space-between;gap:1rem;font:600 .67rem var(--font-sans);letter-spacing:.13em}.concept-meta em{font-style:normal}.concept-entry.selected{border-top:3px solid #111}.concept-entry.selected .concept-meta em{background:#111;color:#fff;padding:.25rem .55rem}.concept-entry.rejected .concept-meta em{color:#777}.concept-entry.evolved .concept-meta em{border-bottom:1px solid #111}.concept-entry .media-placeholder{min-height:330px;margin-bottom:1.4rem}.matrix-note{font-size:.85rem!important}.table-scroll{overflow-x:auto}.concept-matrix{width:100%;border-collapse:collapse;min-width:680px;margin:1rem 0 2rem}.concept-matrix th,.concept-matrix td{text-align:left;padding:.8rem;border-bottom:1px solid var(--border-hairline);font-size:.78rem;vertical-align:top}.concept-matrix th{font-weight:600}.failure-entry{padding:2.7rem 0;border-top:2px solid #111}.failure-no{font:600 .68rem var(--font-sans);letter-spacing:.15em}.failure-media.three{grid-template-columns:repeat(3,1fr)}.failure-entry dl{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--border-hairline)}.failure-entry dt,.failure-entry dd{padding:.85rem 0;border-bottom:1px solid var(--border-hairline)}.failure-entry dt{font:600 .72rem var(--font-sans);text-transform:uppercase;letter-spacing:.08em}.failure-entry dd{font-size:.9rem;color:var(--ink-body)}.final-gallery>.media-placeholder,.final-gallery>.two,.video-placeholder{margin:1rem 0}.final-gallery>.media-placeholder{min-height:460px}.final-gallery .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.final-gallery .two .media-placeholder{min-height:320px}.form-dev-grid .media-placeholder{min-height:250px}.component-card h3{font-size:.82rem}.component-card p{font-size:.88rem;line-height:1.65}.component-card img{aspect-ratio:4/3;object-fit:contain;background:#f2f2ef}.nav-menu{gap:1.2rem}.nav-menu a{font-size:.65rem}.designer-name{font-weight:700}.video-player-frame video{width:100%;height:100%;object-fit:contain;background:#000}
+    /* Compact grid treatment for Research + Concept Exploration */
+    #research .reference-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.15rem 0 2rem}
+    #research .reference-list article{padding:1.15rem;border:1px solid var(--border-hairline);display:grid;grid-template-rows:auto auto 1fr}
+    #research .reference-list article p{font-size:.88rem;line-height:1.6;margin:.55rem 0 .8rem}
+    #research .reference-list .media-placeholder{min-height:145px;margin-top:0}
+    #research .placeholder-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+    #research .placeholder-grid .media-placeholder{min-height:135px}
+    #research .comparison-pair .media-placeholder{min-height:180px}
+    #research .editorial-kicker,#ideation .editorial-kicker{margin-top:2rem}
+    #ideation .concept-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.2rem 0 2rem}
+    #ideation .concept-entry{padding:1.25rem;border:1px solid var(--border-hairline)}
+    #ideation .concept-entry.selected{border:2px solid #111}
+    #ideation .concept-entry h3{font-size:1.65rem;margin:.35rem 0 .8rem}
+    #ideation .concept-entry .media-placeholder{min-height:190px;margin-bottom:1rem}
+    #ideation .concept-entry p{font-size:.86rem;line-height:1.58;margin-bottom:.65rem}
+    #ideation .concept-meta{font-size:.61rem;flex-wrap:wrap}
+    #ideation .concept-matrix th,#ideation .concept-matrix td{padding:.65rem;font-size:.73rem}
+    /* Clean editorial media treatment: no visible outlines around research/concept images */
+    #research .media-placeholder,
+    #ideation .media-placeholder { border: none; }
+    #research .reference-list article { border: none; background: transparent; }
+    #ideation .concept-entry { border: none; background: transparent; }
+    #ideation .concept-entry.selected { border: none; border-top: 3px solid #111; }
+    #ideation .concept-entry.rejected,
+    #ideation .concept-entry.evolved { border-top: 1px solid var(--border-hairline); }
+    @media(max-width:1050px){#research .placeholder-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:860px){#research .reference-list,#ideation .concept-stack,.placeholder-grid,.comparison-pair,.failure-media,.failure-media.three,.form-dev-grid,.final-gallery .two{grid-template-columns:1fr}.translation-table>div{grid-template-columns:1fr;gap:.35rem}.failure-entry dl{grid-template-columns:1fr}.failure-entry dt{border-bottom:0;padding-bottom:.2rem}.concept-entry .media-placeholder,.final-gallery>.media-placeholder{min-height:280px}}
+
+    /* Documented ideation sequence — real project imagery */
+    #ideation .ideation-hero{margin:1.35rem 0 2rem}
+    #ideation .process-image{display:block;width:100%;height:auto;border:0;outline:0;background:transparent}
+    #ideation .image-caption{display:grid;grid-template-columns:120px 1fr;gap:1.2rem;padding:.85rem 0 0;border-top:1px solid var(--border-hairline);margin-top:.75rem}
+    #ideation .image-caption b{font:600 .66rem var(--font-sans);letter-spacing:.12em;text-transform:uppercase}
+    #ideation .image-caption span{font:400 .78rem var(--font-sans);line-height:1.55;color:var(--ink-body)}
+    #ideation .selection-strip{display:grid;grid-template-columns:160px 1fr;gap:1.5rem;padding:1.4rem 0;margin:1.8rem 0;border-top:2px solid #111;border-bottom:1px solid var(--border-hairline)}
+    #ideation .selection-strip .selection-label{font:700 .7rem var(--font-sans);letter-spacing:.14em;text-transform:uppercase}
+    #ideation .selection-strip p{font-size:.92rem;line-height:1.65;margin:0}
+    #ideation .mockup-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:start;margin:2rem 0 1rem}
+    #ideation .mockup-copy{margin:0 0 2.5rem;padding-top:.9rem;border-top:1px solid var(--border-hairline)}
+    #ideation .mockup-copy h3{font:600 1.75rem var(--font-serif);margin:.2rem 0 .75rem}
+    #ideation .mockup-copy p{font-size:.9rem;line-height:1.68;margin-bottom:.75rem}
+    #ideation .final-concept-sheet{margin:2rem 0 2.5rem}
+    #ideation .final-concept-sheet .process-image{width:100%;max-height:none;object-fit:contain}
+    @media(max-width:860px){#ideation .image-caption,#ideation .selection-strip,#ideation .mockup-row{grid-template-columns:1fr;gap:.6rem}}
+
+    /* Compact Research & Inspiration board */
+    .research-compact { margin-bottom: 4.2rem; }
+    .research-compact .section-lede { margin-bottom: 1.5rem; }
+    .research-compact .editorial-kicker { margin: 1.45rem 0 .75rem; }
+    .research-object-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 1.15rem; }
+    .research-object-grid article { min-width:0; }
+    .research-object-grid .media-placeholder { min-height:150px; aspect-ratio:16/9; border:0 !important; outline:0 !important; }
+    .research-copy { padding-top:.6rem; }
+    .research-copy b { font-size:.76rem; letter-spacing:.11em; text-transform:uppercase; }
+    .research-copy p { font-size:.84rem !important; line-height:1.5 !important; margin:.22rem 0 0 !important; }
+    .research-note { font-size:.9rem !important; line-height:1.6 !important; margin-bottom:.8rem !important; }
+    .research-visual-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.7rem; }
+    .research-visual-strip .media-placeholder { min-height:105px; aspect-ratio:4/3; border:0 !important; outline:0 !important; }
+    .research-visual-strip .media-placeholder strong, .research-object-grid .media-placeholder strong { font-size:.68rem; }
+    .research-visual-strip .media-placeholder span, .research-object-grid .media-placeholder span { font-size:.62rem; }
+    .research-translation-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--border-hairline); }
+    .research-translation-grid > div { display:flex; flex-direction:column; gap:.15rem; padding:.72rem .25rem .72rem 0; border-bottom:1px solid var(--border-hairline); }
+    .research-translation-grid > div:nth-child(odd) { margin-right:1rem; }
+    .research-translation-grid b { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; }
+    .research-translation-grid span { font-size:.82rem; line-height:1.45; color:var(--ink-body); }
+    @media(max-width:700px){ .research-object-grid{grid-template-columns:1fr 1fr;} .research-visual-strip{grid-template-columns:1fr 1fr;} .research-object-grid .media-placeholder{min-height:115px;} .research-translation-grid{grid-template-columns:1fr;} .research-translation-grid > div:nth-child(odd){margin-right:0;} }
+    @media(max-width:480px){ .research-object-grid{grid-template-columns:1fr;} }
+
+    .research-ref-image{width:100%;aspect-ratio:16/9;overflow:hidden;background:#f2f2ef;margin:0 0 .7rem;border:0;outline:0}
+    .research-ref-image img{width:100%;height:100%;display:block;object-fit:cover;border:0;outline:0}
+  
+    /* Clean editorial hardware grid — no grey image surround or card border */
+    .component-gallery { gap: 1.5rem; }
+    .component-card { border: 0 !important; background: transparent !important; padding: 0 !important; }
+    .component-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: transparent !important; }
+    .component-card h3 { margin-top: .9rem; }
+
+  
+    .research-visual-strip .visual-reference{margin:0;min-width:0;}
+    .research-visual-strip .visual-reference img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border:0;outline:0;}
+    .research-visual-strip .visual-reference figcaption{font-family:var(--font-sans);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-black);margin-top:.45rem;}
+  
+    /* Real failure documentation */
+    .failure-photo{margin:0;min-width:0;}
+    .failure-photo img{display:block;width:100%;height:100%;min-height:220px;aspect-ratio:4/3;object-fit:cover;border:0;outline:0;}
+    .failure-photo figcaption{font-family:var(--font-sans);font-size:.72rem;line-height:1.5;color:var(--ink-body);margin-top:.55rem;}
+  </style>
+</head>
+<body>
+
+  <!-- TOP PORTFOLIO NAVIGATION (ARVIND SANJEEV LAYOUT) -->
+  <nav class="site-nav"><a href="#" class="designer-name">SYBIL</a><ul class="nav-menu"><li><a href="#intro">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#ideation">Ideation</a></li><li><a href="#form-development">Form</a></li><li><a href="#how-it-works">System</a></li><li><a href="#electronics">Electronics</a></li><li><a href="#failures">Failures</a></li><li><a href="#conclusion">Reflection</a></li></ul></nav>
+
+  <!-- =====================================================
+       HERO BANNER (ANTIQUE BRONZE & WALNUT GOTHIC ORACLE CABINET)
+       ===================================================== -->
+  <header class="hero-banner">
+    <h1 class="hero-big-title">SYBIL</h1>
+    <p class="hero-sub-caption">AI-Powered Physical Oracle</p>
+
+    <!-- Interactive 3D Multi-Plane Hardware Unit (Matching Original Cabinet Model) -->
+    <div class="hero-3d-stage">
+      <div class="oracle-3d-unit" id="heroUnit3D">
+
+        <!-- Back Cabinet Volume, Rear Pinnacles & Raised Pediment Roof Support -->
+        <div class="u-layer-back">
+          <svg viewBox="0 0 320 500" width="100%" height="100%">
+            <defs>
+              <linearGradient id="cabinetDarkWood" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2b1e16"/>
+                <stop offset="50%" stop-color="#1c130e"/>
+                <stop offset="100%" stop-color="#110b08"/>
+              </linearGradient>
+              <linearGradient id="bronzeEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#5d432c"/>
+                <stop offset="50%" stop-color="#b58d5f"/>
+                <stop offset="100%" stop-color="#4e3723"/>
+              </linearGradient>
+            </defs>
+            <!-- Rear Roof Slope & Support Posts -->
+            <polygon points="64,58 160,12 256,58 242,70 78,70" fill="#211710" stroke="#75563b" stroke-width="1.2"/>
+            <rect x="74" y="64" width="8" height="36" fill="#2b1d14" stroke="#6a4d34" stroke-width="1"/>
+            <rect x="238" y="64" width="8" height="36" fill="#2b1d14" stroke="#6a4d34" stroke-width="1"/>
+            <!-- Main Cabinet Rear Shadow Silhouette -->
+            <rect x="52" y="96" width="216" height="364" fill="url(#cabinetDarkWood)" stroke="#5c432d" stroke-width="1.5"/>
+            <!-- Cabinet Foot Plinths -->
+            <rect x="48" y="458" width="28" height="14" rx="1" fill="#241911" stroke="#7c5d3f" stroke-width="1.2"/>
+            <rect x="244" y="458" width="28" height="14" rx="1" fill="#241911" stroke="#7c5d3f" stroke-width="1.2"/>
+          </svg>
+        </div>
+
+        <!-- Subtle 3D Side Gothic Lancet Arch Hint (Visible on Parallax Tilt) -->
+        <div class="u-layer-side-tracery">
+          <svg viewBox="0 0 320 500" width="100%" height="100%">
+            <!-- Open Upper Canopy Gap & Inner Side Wall -->
+            <rect x="64" y="66" width="192" height="30" fill="#120c09" opacity="0.72"/>
+            <!-- Inner Gothic Tracery Hint -->
+            <path d="M84,185 C84,160 102,148 102,148 C102,148 120,160 120,185 L120,335 L84,335 Z" fill="none" stroke="#4b3624" stroke-width="1" opacity="0.5"/>
+            <path d="M200,185 C200,160 218,148 218,148 C218,148 236,160 236,185 L236,335 L200,335 Z" fill="none" stroke="#4b3624" stroke-width="1" opacity="0.5"/>
+          </svg>
+        </div>
+
+        <!-- Recessed Oracle Stage Chamber -->
+        <div class="u-layer-chamber">
+          <div class="u-chamber-floor"></div>
+        </div>
+
+        <!-- Illuminated Frosted Crystal Diffuser & Bronze Pedestal -->
+        <div class="u-layer-orb"></div>
+        <div class="u-layer-pedestal"></div>
+
+        <!-- Deep Burgundy / Crimson Velvet Stage Curtains with Tie-Backs -->
+        <div class="u-layer-curtains">
+          <svg viewBox="0 0 184 178" width="100%" height="100%">
+            <defs>
+              <linearGradient id="velvetLeft" x1="0%" y1="0%" x2="100%" y2="20%">
+                <stop offset="0%" stop-color="#29060b"/>
+                <stop offset="35%" stop-color="#5e131e"/>
+                <stop offset="65%" stop-color="#380910"/>
+                <stop offset="88%" stop-color="#751927"/>
+                <stop offset="100%" stop-color="#240509"/>
+              </linearGradient>
+              <linearGradient id="velvetRight" x1="100%" y1="0%" x2="0%" y2="20%">
+                <stop offset="0%" stop-color="#29060b"/>
+                <stop offset="35%" stop-color="#5e131e"/>
+                <stop offset="65%" stop-color="#380910"/>
+                <stop offset="88%" stop-color="#751927"/>
+                <stop offset="100%" stop-color="#240509"/>
+              </linearGradient>
+            </defs>
+            <!-- Left Velvet Drape & Pleats -->
+            <path d="M0,0 L76,0 C68,32 48,66 28,96 C34,126 32,154 24,178 L0,178 Z" fill="url(#velvetLeft)" stroke="#852230" stroke-width="0.8"/>
+            <path d="M24,0 C22,38 14,72 10,96 C14,126 14,154 10,178" fill="none" stroke="#1c0306" stroke-width="1.4" opacity="0.75"/>
+            <path d="M48,0 C42,34 28,68 18,95 C22,126 22,154 17,178" fill="none" stroke="#8f2433" stroke-width="0.9" opacity="0.6"/>
+            <!-- Left Tie-Back Cord -->
+            <path d="M2,93 Q16,100 30,95" fill="none" stroke="#a67c52" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- Right Velvet Drape & Pleats -->
+            <path d="M184,0 L108,0 C116,32 136,66 156,96 C150,126 152,154 160,178 L184,178 Z" fill="url(#velvetRight)" stroke="#852230" stroke-width="0.8"/>
+            <path d="M160,0 C162,38 170,72 174,96 C170,126 170,154 174,178" fill="none" stroke="#1c0306" stroke-width="1.4" opacity="0.75"/>
+            <path d="M136,0 C142,34 156,68 166,95 C162,126 162,154 167,178" fill="none" stroke="#8f2433" stroke-width="0.9" opacity="0.6"/>
+            <!-- Right Tie-Back Cord -->
+            <path d="M182,93 Q168,100 154,95" fill="none" stroke="#a67c52" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Front Architectural Cabinet Shell (Pediment Roof, Spires, Columns, Lower Gothic Base) -->
+        <div class="u-layer-shell">
+          <svg viewBox="0 0 320 500" width="100%" height="100%">
+            <defs>
+              <linearGradient id="woodBronzeBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#231811"/>
+                <stop offset="12%" stop-color="#3b291d"/>
+                <stop offset="50%" stop-color="#281c14"/>
+                <stop offset="88%" stop-color="#3b291d"/>
+                <stop offset="100%" stop-color="#1e140e"/>
+              </linearGradient>
+              <linearGradient id="goldBronzeTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b68d60"/>
+                <stop offset="50%" stop-color="#7a5a3c"/>
+                <stop offset="100%" stop-color="#cfa677"/>
+              </linearGradient>
+              <radialGradient id="pedimentGem" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fff6e8"/>
+                <stop offset="45%" stop-color="#d1a97b"/>
+                <stop offset="100%" stop-color="#4d3622"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 1. ELEVATED TRIANGULAR PEDIMENT ROOF CANOPY -->
+            <!-- Canopy Support Struts -->
+            <rect x="65" y="62" width="6" height="36" fill="#3a281c" stroke="#8c6a46" stroke-width="1"/>
+            <rect x="249" y="62" width="6" height="36" fill="#3a281c" stroke="#8c6a46" stroke-width="1"/>
+            <!-- Pediment Outer Gable Frame -->
+            <polygon points="160,14 268,64 52,64" fill="url(#woodBronzeBody)" stroke="url(#goldBronzeTrim)" stroke-width="2"/>
+            <polygon points="160,21 250,59 70,59" fill="#221710" stroke="#7d5e3f" stroke-width="1.2"/>
+            <!-- Sunburst Rays & Oval Cabochon Gem in Pediment Center -->
+            <g stroke="#b89062" stroke-width="1.1" opacity="0.85">
+              <line x1="160" y1="27" x2="160" y2="57"/>
+              <line x1="142" y1="43" x2="178" y2="43"/>
+              <line x1="147" y1="32" x2="173" y2="54"/>
+              <line x1="173" y1="32" x2="147" y2="54"/>
+              <line x1="133" y1="48" x2="187" y2="38"/>
+              <line x1="133" y1="38" x2="187" y2="48"/>
+            </g>
+            <!-- Small 4-Point Stars Flanking Pediment -->
+            <polygon points="108,49 110,45 114,47 110,49 108,53 106,49 102,47 106,45" fill="#b38b5d"/>
+            <polygon points="212,49 214,45 218,47 214,49 212,53 210,49 206,47 210,45" fill="#b38b5d"/>
+            <!-- Central Pediment Oval Medallion -->
+            <ellipse cx="160" cy="43" rx="9" ry="11" fill="url(#pedimentGem)" stroke="#d4ad7a" stroke-width="1.5"/>
+
+            <!-- 2. FOUR GOTHIC CORNER PINNACLES / SPIRES -->
+            <!-- Front Left Pinnacle -->
+            <polygon points="56,64 63,98 49,98" fill="url(#goldBronzeTrim)" stroke="#2b1d13" stroke-width="0.8"/>
+            <rect x="50" y="96" width="12" height="5" fill="#8b6844"/>
+            <!-- Front Right Pinnacle -->
+            <polygon points="264,64 271,98 257,98" fill="url(#goldBronzeTrim)" stroke="#2b1d13" stroke-width="0.8"/>
+            <rect x="258" y="96" width="12" height="5" fill="#8b6844"/>
+
+            <!-- 3. MAIN FRONT CABINET ARCHITECTURE (WITH STAGE CUTOUT) -->
+            <path fill-rule="evenodd" d="
+              M52,100 L268,100 L268,460 L52,460 Z
+              M70,174 L250,174 L250,352 L70,352 Z"
+              fill="url(#woodBronzeBody)" stroke="url(#goldBronzeTrim)" stroke-width="1.8"/>
+
+            <!-- Vertical Fluted Corner Pilasters / Columns -->
+            <rect x="52" y="100" width="14" height="360" fill="#2c1f16" stroke="#8a6845" stroke-width="1.2"/>
+            <line x1="59" y1="104" x2="59" y2="456" stroke="#634830" stroke-width="1"/>
+            <rect x="254" y="100" width="14" height="360" fill="#2c1f16" stroke="#8a6845" stroke-width="1.2"/>
+            <line x1="261" y1="104" x2="261" y2="456" stroke="#634830" stroke-width="1"/>
+
+            <!-- Horizontal Cornice Moldings -->
+            <rect x="49" y="98" width="222" height="6" fill="#4d3725" stroke="#b38b5d" stroke-width="1.1"/>
+            <rect x="50" y="168" width="220" height="7" fill="#4d3725" stroke="#b38b5d" stroke-width="1.1"/>
+            <rect x="50" y="352" width="220" height="8" fill="#4d3725" stroke="#b38b5d" stroke-width="1.2"/>
+            <rect x="48" y="454" width="224" height="8" fill="#3b291c" stroke="#b38b5d" stroke-width="1.2"/>
+
+            <!-- Upper Frieze Outer Molding Frame -->
+            <rect x="72" y="110" width="176" height="52" fill="none" stroke="#9b7751" stroke-width="1.4"/>
+
+            <!-- 4. LOWER CABINET FRONT BASE: FLANKED POINTED GOTHIC ARCHES & CENTRAL MEDALLION -->
+            <!-- Left Pointed Arch Panel -->
+            <rect x="72" y="366" width="42" height="82" fill="#1e140e" stroke="#7d5e3f" stroke-width="1.2"/>
+            <path d="M77,443 L77,394 C77,380 93,371 93,371 C93,371 109,380 109,394 L109,443 Z" fill="#160f0a" stroke="#a68158" stroke-width="1.2"/>
+            <line x1="93" y1="372" x2="93" y2="443" stroke="#6e5136" stroke-width="0.9"/>
+            <!-- Small 4-Point Star inside Left Arch -->
+            <polygon points="93,414 95,419 100,421 95,423 93,428 91,423 86,421 91,419" fill="#b38b5d"/>
+
+            <!-- Central Square Medallion Frame (Surrounds Interactive Rotary Knob) -->
+            <rect x="120" y="366" width="80" height="82" fill="#211710" stroke="#9e7952" stroke-width="1.4"/>
+            <rect x="125" y="371" width="70" height="72" fill="none" stroke="#6e5136" stroke-width="1"/>
+            <circle cx="160" cy="407" r="30" fill="#17100b" stroke="#8c6a46" stroke-width="1.2"/>
+            <!-- Corner Rosette Studs inside Central Square -->
+            <circle cx="131" cy="377" r="2" fill="#b38b5d"/>
+            <circle cx="189" cy="377" r="2" fill="#b38b5d"/>
+            <circle cx="131" cy="437" r="2" fill="#b38b5d"/>
+            <circle cx="189" cy="437" r="2" fill="#b38b5d"/>
+
+            <!-- Right Pointed Arch Panel -->
+            <rect x="206" y="366" width="42" height="82" fill="#1e140e" stroke="#7d5e3f" stroke-width="1.2"/>
+            <path d="M211,443 L211,394 C211,380 227,371 227,371 C227,371 243,380 243,394 L243,443 Z" fill="#160f0a" stroke="#a68158" stroke-width="1.2"/>
+            <line x1="227" y1="372" x2="227" y2="443" stroke="#6e5136" stroke-width="0.9"/>
+            <!-- Small 4-Point Star inside Right Arch -->
+            <polygon points="227,414 229,419 234,421 229,423 227,428 225,423 220,421 225,419" fill="#b38b5d"/>
+          </svg>
+        </div>
+
+        <!-- Foreground Interactive Layer: Recessed Frieze Readout & Central Bronze Medallion Knob -->
+        <div class="u-layer-ui">
+          <div class="u-frieze-box">
+            <div class="u-oled-text" id="heroOled1">PRESS TO SPEAK</div>
+            <div class="u-oled-sub" id="heroOled2">READY · VEDIC · ORACLE</div>
+          </div>
+          <div class="u-knob" id="heroKnob" onclick="cycleHeroState()" title="Click Bronze Medallion Rotary Control">
+            <div class="u-knob-core">
+              <div class="u-knob-tick"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="studio-floor-shadow"></div>
+    </div>
+
+    <!-- Interactive State Pill Bar -->
+    <div class="hero-state-pills">
+      <button class="h-pill active" onclick="setHeroState(0, this)">01. Ready</button>
+      <button class="h-pill" onclick="setHeroState(1, this)">02. Listening</button>
+      <button class="h-pill" onclick="setHeroState(2, this)">03. Consulting</button>
+      <button class="h-pill" onclick="setHeroState(3, this)">04. Reveal</button>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       MAIN EDITORIAL STREAM (LEFT MARGIN TITLES / RIGHT CONTENT)
+       ===================================================== -->
+  <main class="editorial-wrapper">
+
+    <section class="chapter-row" id="intro">
+      <div class="chapter-label">
+        The Intro
+        <span class="chapter-sub-num">01 / Concept & Ritual</span>
+      </div>
+
+      <div class="chapter-content">
+        <div class="featured-bar">
+          <strong>Disciplines:</strong> <span>Industrial Design</span>, <span>Product Form Development</span>, <span>Interaction Design</span>, <span>Physical Computing</span>, <span>Generative AI</span>, <span>Voice Interaction</span>, <span>Multimodal Feedback</span>, <span>CAD</span>, <span>Perfboard Development</span>, <span>3D Printing</span>.
+        </div>
+
+        <!-- Main Product Film -->
+        <div class="video-player-frame embedded-real-video">
+          <video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#000;">
+            <source src="sybil-intro-video.mp4" type="video/mp4">
+            Your browser does not support the video element.
+          </video>
+        </div>
+
+        <p>
+          <strong>SYBIL</strong> is an AI-powered physical fortune-telling object that transforms conversational AI from an invisible screen-based transaction into a tangible ritual involving <strong>touch → voice → light → anticipation → intelligence → spoken fortune</strong>.
+        </p>
+
+        <p>
+          Most contemporary AI experiences happen through familiar interfaces: a phone, a laptop, a chat window, or a text box. SYBIL asks a fundamental industrial design question: <em>How might conversational AI become a physical ritual rather than another screen interaction?</em>
+        </p>
+
+        <p>
+          Rather than typing a prompt and receiving an instant block of text, a user approaches a tall architectural cabinet, configures their astrological preferences with a single tactile knob, speaks their question aloud into a shadowed stage chamber, and waits as a frosted crystal orb shifts light states before unveiling a personalized spoken fortune.
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter-row research-compact" id="research">
+      <div class="chapter-label">Research & Inspiration<span class="chapter-sub-num">02 / References & Translation</span></div>
+      <div class="chapter-content">
+        <p class="section-lede">SYBIL began by extracting useful qualities from objects and spaces associated with <strong>prediction, ritual, activation and reveal</strong>—then translating those qualities into a contemporary physical AI object.</p>
+
+        <h3 class="editorial-kicker">A — Object & Concept References</h3>
+        <div class="research-object-grid">
+          <article><div class="research-ref-image"><img src="research-crystal-ball.png" alt="Illuminated crystal ball reference"></div><div class="research-copy"><b>01 / Crystal Ball</b><p>Divination, illumination and a clear central focal point.</p></div></article>
+          <article><div class="research-ref-image"><img src="research-ceremonial-altar.png" alt="Ceremonial altar architectural reference"></div><div class="research-copy"><b>02 / Ceremonial Altar</b><p>Verticality, hierarchy and a dedicated space for ritual.</p></div></article>
+          <article><div class="research-ref-image"><img src="research-bell.png" alt="Bell reference"></div><div class="research-copy"><b>03 / Bell</b><p>Tactile activation and the idea of initiating an event.</p></div></article>
+          <article><div class="research-ref-image"><img src="research-fortune-cookie.png" alt="Fortune cookie reference"></div><div class="research-copy"><b>04 / Fortune Cookie</b><p>Anticipation, surprise and revealing a hidden message.</p></div></article>
+        </div>
+
+        <h3 class="editorial-kicker">B — Architectural & Visual References</h3>
+        <p class="research-note">Gothic arches, oracle cabinets, fortune-telling booths, theatre interiors and ornamental tracery established the architectural vocabulary.</p>
+        <div class="research-visual-strip">
+          <figure class="visual-reference"><img src="reference-gothic-architecture.png" alt="Gothic architectural arches and ornamental stone details reference"><figcaption>Gothic architecture</figcaption></figure>
+          <figure class="visual-reference"><img src="reference-oracle-cabinet.png" alt="Antique carved cabinet reference"><figcaption>Oracle cabinet</figcaption></figure>
+          <figure class="visual-reference"><img src="reference-theatre-interior.png" alt="Theatre stage with red curtain reference"><figcaption>Theatre / curtains</figcaption></figure>
+          <figure class="visual-reference"><img src="reference-ornamental-tracery.png" alt="Gothic ornamental tracery drawing reference"><figcaption>Ornamental tracery</figcaption></figure>
+        </div>
+
+        <h3 class="editorial-kicker">C — Reference → SYBIL</h3>
+        <div class="research-translation-grid">
+          <div><b>Crystal ball</b><span>Illuminated crystal diffuser</span></div>
+          <div><b>Altar</b><span>Tall cabinet + frontal hierarchy</span></div>
+          <div><b>Theatre</b><span>Recessed chamber + staged reveal</span></div>
+          <div><b>Gothic architecture</b><span>Pointed arch + tracery</span></div>
+          <div><b>Fortune ritual</b><span>Touch → voice → anticipation → reveal</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter-row" id="ideation">
+      <div class="chapter-label">Ideation & Concept Exploration<span class="chapter-sub-num">03 / Explore → Select → Resolve</span></div>
+      <div class="chapter-content">
+        <p class="section-lede">The early ideation was deliberately loose rather than separated into polished concept boards. One working sketch sheet explored bell-like activation, circular and crystal-led forms, speaker/display arrangements and different ways of containing the interaction before a direction was selected.</p>
+
+        <h3 class="editorial-kicker">A — Early Form Exploration</h3>
+        <figure class="ideation-hero">
+          <img class="process-image" src="sybil-process/early-ideation-sheet.jpg" alt="Early hand-drawn SYBIL ideation sheet exploring bell, crystal, circular enclosure and interface arrangements">
+          <figcaption class="image-caption"><b>Ideation Sheet</b><span>Loose form exploration across several possible physical identities. The page records the breadth of thinking in one place rather than presenting each sketch as a fully resolved concept.</span></figcaption>
+        </figure>
+
+        <div class="selection-strip">
+          <div class="selection-label">Selected Direction<br>Crystal Ball × Altar</div>
+          <p>The crystal ball provided the strongest symbolic focal point, while an altar-like vertical enclosure provided the architectural volume needed to organise the interaction and internal hardware. Combining the two created a direction that could feel ceremonial without reducing the product to a single symbolic object.</p>
+        </div>
+
+        <h3 class="editorial-kicker">B — First Physical Mockup</h3>
+        <div class="mockup-row">
+          <figure>
+            <img class="process-image" src="sybil-process/first-physical-mockup.jpg" alt="First physical mockup of SYBIL with a tall pale enclosure and crystal ball on a raised wooden base">
+            <figcaption class="image-caption"><b>Mockup 01</b><span>Early spatial prototype of the selected Crystal Ball × Altar direction.</span></figcaption>
+          </figure>
+          <figure>
+            <img class="process-image" src="sybil-process/mockup-02.jpeg" alt="Second physical mockup of SYBIL showing a front-facing enclosure with crystal, display opening and rotary control placement">
+            <figcaption class="image-caption"><b>Mockup 02</b><span>A later physical study bringing the crystal chamber together with the display opening, control position and more defined cabinet proportions.</span></figcaption>
+          </figure>
+        </div>
+        <div class="mockup-copy">
+          <h3>Testing the composition in physical space</h3>
+          <p>The mockups reduced the idea to its essential relationship: a <strong>tall enclosing structure, a recessed interaction space and a raised crystal focal point</strong>, then began integrating the interface into the front-facing composition.</p>
+          <p>At this stage the goal was not to resolve Gothic ornament or final detailing. These studies helped establish the spatial hierarchy that would later become the cabinet: the user approaches a vertical object, looks into a defined chamber and encounters the crystal as the visual centre of the experience.</p>
+        </div>
+
+        <h3 class="editorial-kicker">C — Resolved Concept Sketch</h3>
+        <p>After the overall direction was established, the concept was resolved as the SYBIL ritual cabinet. The final product-design sheet develops the front and rear architecture together, showing the central crystal chamber, curtain framing, layered Gothic façade, service access, exploded assembly, orthographic views, joinery and material intent as one coherent cabinet system.</p>
+        <figure class="final-concept-sheet">
+          <img class="process-image" src="sybil-process/final-concept-sketch-v2.png" alt="Final SYBIL product design concept sheet showing open cabinet views, orthographic views, exploded assembly, key components, detail studies, joinery and material intent">
+          <figcaption class="image-caption"><b>Final Concept</b><span>Resolved concept-development sheet. Dimensions visible in the drawing belong to this concept study and are not presented here as final manufactured dimensions.</span></figcaption>
+        </figure>
+
+        <h3 class="editorial-kicker">Qualitative Direction Check</h3>
+        <p class="matrix-note">The selection was a <strong>qualitative design assessment</strong>, not measured user research. The combined direction was retained because it brought the strongest fortune-telling association together with a larger architectural structure capable of supporting the intended physical experience.</p>
+        <div class="table-scroll"><table class="concept-matrix"><thead><tr><th>Design consideration</th><th>Bell-led</th><th>Compact / reveal-led</th><th>Crystal-led</th><th>Crystal × Altar</th></tr></thead><tbody>
+          <tr><td>Association with fortune-telling</td><td>Moderate</td><td>Strong</td><td>Very strong</td><td><strong>Very strong</strong></td></tr>
+          <tr><td>Physical interaction potential</td><td>Strong</td><td>Strong</td><td>Moderate</td><td><strong>Strong</strong></td></tr>
+          <tr><td>Space for electronics integration</td><td>Limited</td><td>Limited</td><td>Limited</td><td><strong>Strong</strong></td></tr>
+          <tr><td>Visual identity</td><td>Distinct</td><td>Playful</td><td>Iconic</td><td><strong>Iconic + architectural</strong></td></tr>
+          <tr><td>Support for intended experience</td><td>Partial</td><td>Partial</td><td>Partial</td><td><strong>Strongest overall fit</strong></td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="chapter-row" id="form-development">
+      <div class="chapter-label">
+        Form Development
+        <span class="chapter-sub-num">04 / Form Development</span>
+      </div>
+
+      <div class="chapter-content">
+        <blockquote class="editorial-quote">
+          “The object exists deliberately in the tension between Artefact × Machine, Ancient × Digital, Mystical × Computational, and Ornament × Interaction.”
+        </blockquote>
+
+        <p>
+          The physical design is inspired by the visual language of antique oracle cabinets, fortune-telling booths, Gothic architecture, ceremonial altars, and theatrical stages. However, the goal is never to reproduce an antique literally—it is to reinterpret those references as the physical shell of a contemporary AI product.
+        </p>
+
+        <p>
+          Every architectural decision from the initial concept sketch was engineered to serve a specific experiential or functional role:
+        </p>
+
+        <table class="clean-spec-table">
+          <tr>
+            <th>Vertical Proportions</th>
+            <td>Makes the object feel <strong>approached rather than merely operated</strong>. The silhouette communicates discovery before the user touches a single control.</td>
+          </tr>
+          <tr>
+            <th>Pointed Gothic Arch</th>
+            <td>Establishes visual hierarchy: <code>Architectural Frame → Curtains → Interaction Chamber → Central Crystal</code>.</td>
+          </tr>
+          <tr>
+            <th>Theatrical Curtains</th>
+            <td>Introduce fortune-telling as performance. The product does not display data; it <strong>unveils</strong> an answer inside a miniature stage.</td>
+          </tr>
+          <tr>
+            <th>Crystal Light Diffuser</th>
+            <td>Reinterprets a divination symbol into an optical state indicator: <strong>Violet</strong> (Ready), <strong>Blue</strong> (Listening), <strong>Purple</strong> (Consulting), and <strong>Warm Gold</strong> (Reveal).</td>
+          </tr>
+          <tr>
+            <th>Acoustic Gothic Tracery</th>
+            <td>Ornament becomes function. Perforations inside the upper rose tracery and lower quatrefoils provide clear acoustic paths for the INMP441 microphone and speaker.</td>
+          </tr>
+          <tr>
+            <th>Lower Cabinet Plinth</th>
+            <td>Visually grounds the tall upper structure while reinterpreting a decorative cabinet drawer into a high-density electronics bay with a removable rear service panel.</td>
+          </tr>
+        </table>
+
+        <h3 class="editorial-kicker">From Resolved Concept to 3D Structure</h3>
+        <p>The 3D model translated the resolved cabinet language into a buildable spatial system. The front remains the ceremonial face of SYBIL, while the side and rear views reveal the practical structure behind it: layered façade depth, the recessed interaction chamber, upper interface zone, side openings and a large removable service panel for access to the interior.</p>
+
+        <div class="carousel-box" id="carousel-form-development" style="aspect-ratio: 16/10; background:#f3f3f1;">
+          <button class="carousel-btn prev" onclick="moveSlide('carousel-form-development', -1)">‹</button>
+          <button class="carousel-btn next" onclick="moveSlide('carousel-form-development', 1)">›</button>
+          <div class="carousel-track">
+            <div class="carousel-slide" style="padding:0; background:#f3f3f1;">
+              <img src="sybil-process/cad-views.png" alt="Paired CAD views of SYBIL showing front and rear three-quarter development" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Form 01 / 3D Form Development</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#f3f3f1;">
+              <img src="sybil-process/cad-angle-1.png" alt="Front three-quarter CAD view of SYBIL" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Form 02 / Front + Interaction Side</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#f3f3f1;">
+              <img src="sybil-process/cad-angle-2.png" alt="Rear three-quarter CAD view of SYBIL with removable service panel open" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Form 03 / Rear + Service Access</span>
+            </div>
+          </div>
+          <div class="carousel-dots">
+            <button class="c-dot active" style="border-color:#111;" onclick="goToSlide('carousel-form-development', 0)"></button>
+            <button class="c-dot" style="border-color:#111;" onclick="goToSlide('carousel-form-development', 1)"></button>
+            <button class="c-dot" style="border-color:#111;" onclick="goToSlide('carousel-form-development', 2)"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter-row" id="how-it-works">
+      <div class="chapter-label">
+        How it Works
+        <span class="chapter-sub-num">05 / System & Audio Bus</span>
+      </div>
+
+      <div class="chapter-content">
+        <p>
+          Under the hood, SYBIL captures spoken questions through an <strong>INMP441 digital microphone</strong> connected to an <strong>ESP32 NodeMCU-32S</strong>. The audio stream is transmitted over Wi-Fi to a Mac backend running <strong>Faster-Whisper</strong> for low-latency speech-to-text transcription.
+        </p>
+
+        <p>
+          The transcribed question is combined with the user's configured personalization parameters—<strong>Astrology System</strong> (Indian, Western, Compare), <strong>Language</strong> (English, Hindi), <strong>Persona</strong> (Oracle, Seer), and <strong>Zodiac Sign</strong>—and sent to <strong>Google Gemini</strong>. The resulting reading is synthesized into expressive speech by <strong>ElevenLabs</strong> and streamed back to the ESP32 as raw <strong>24 kHz 16-bit mono PCM audio</strong>, driving a <strong>MAX98357A digital amplifier</strong> and enclosed speaker.
+        </p><!-- SYSTEM ARCHITECTURE / HARDWARE FLOW IMAGE -->
+        <figure style="margin:1.5rem 0 2.5rem;">
+          <img src="system-architecture-hardware.jpg" alt="SYBIL system architecture hardware layout showing ESP32 controller, OLED display, RGB LED, speaker, MAX98357A amplifier, INMP441 microphone and rotary encoder" style="display:block;width:100%;height:auto;">
+          <figcaption style="font-family:var(--font-sans);font-size:.72rem;line-height:1.55;color:var(--ink-light);margin-top:.65rem;">System architecture — physical input, controller and output hardware used in SYBIL.</figcaption>
+        </figure>
+
+        <div style="margin: 2.6rem 0 1rem;">
+          <div style="font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 0.65rem;">Physical Hardware Breakdown</div>
+          <p>The system architecture above is implemented through the actual electronic modules documented below. Each component has a specific role in turning SYBIL's voice, light, display and tactile interaction into a physical experience.</p>
+        </div>
+
+
+
+        <div class="component-gallery">
+          <article class="component-card"><img src="sybil-components/page-1.png" alt="ESP32 development board"><h3>ESP32 Controller</h3><p>Main embedded controller. Coordinates the physical interface, Wi-Fi communication, display, light states, microphone capture and audio playback.</p></article>
+          <article class="component-card"><img src="sybil-components/page-2.png" alt="OLED display module"><h3>OLED Display</h3><p>Compact visual feedback surface used for prompts, selections and system-state information during the interaction.</p></article>
+          <article class="component-card"><img src="sybil-components/page-3.png" alt="RGB LED module"><h3>RGB Light Module</h3><p>Creates the illuminated crystal feedback states, turning system status into ambient visual communication.</p></article>
+          <article class="component-card"><img src="sybil-components/page-4.png" alt="Rotary encoder module"><h3>Rotary Encoder</h3><p>Tactile input for navigating choices and confirming actions without turning the experience into a conventional screen interface.</p></article>
+          <article class="component-card"><img src="sybil-components/page-5.png" alt="Digital microphone module"><h3>Digital Microphone</h3><p>Captures the user's spoken question so the voice interaction can be sent into the speech-to-text and AI pipeline.</p></article>
+          <article class="component-card"><img src="sybil-components/page-6.png" alt="Speaker and amplifier module"><h3>Speaker + Audio Amplifier</h3><p>Returns the generated response as audible speech, allowing SYBIL to answer as a physical object rather than as text on a screen.</p></article>
+        </div>
+
+
+        <!-- Circuit Flow Sketch Walkthrough -->
+        <div style="margin: 2.6rem 0 0.8rem;">
+          <div style="font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 0.65rem;">Circuit Diagram Flow / Sketch Walkthrough</div>
+          <p>
+            Before translating the system into the physical build, I mapped the circuit as a flow sketch to understand how the main electronic modules connect and communicate. The recording below documents that circuit-diagram thinking process and helps bridge the system architecture above with the later breadboard and perfboard development.
+          </p>
+        </div>
+        <div class="video-player-frame embedded-real-video" style="margin-top: 1rem;">
+          <video controls playsinline preload="metadata" style="width:100%; height:100%; object-fit:contain; display:block; background:#000;">
+            <source src="sybil-demo.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <p style="font-size:0.82rem; color:var(--ink-light); margin-top:-1.6rem; margin-bottom:2.5rem;">
+          Process documentation — circuit flow sketch showing how the electronic system was planned before physical integration.
+        </p>
+
+        <p>
+          <strong>Optimizing Hardware Around the Ritual (Shared I²S Clock):</strong> A key technical decision was sharing the I²S clock lines between the microphone and the amplifier. Because the user never speaks at the exact moment the oracle is answering, the firmware dynamically switches peripheral states: <code>Listening (Mic Active) → Processing → Speaker Mode (Voice Playback) → Mic Mode Restored</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter-row" id="electronics">
+      <div class="chapter-label">
+        Electronics & Prototyping
+        <span class="chapter-sub-num">06 / Electronics & Prototyping</span>
+      </div>
+
+      <div class="chapter-content">
+        <p><strong>Physical electronics translated the interaction concept into a working hardware system.</strong> The components below are the actual modules documented for SYBIL. Their role is described functionally, without adding specifications beyond the project record.</p>
+        <p>
+          Developing SYBIL followed a disciplined physical-computing progression: validating individual sensors on the bench, integrating the voice pipeline on a breadboard, isolating and debugging the audio engine, and migrating the proven circuit onto a compact soldered perfboard.
+        </p>
+
+        <!-- Behind the Scenes Prototyping Video -->
+        <div class="video-player-frame embedded-real-video">
+          <video id="btsPrototypeVideo" controls playsinline preload="metadata" poster="bts-poster.jpg" style="width:100%;height:100%;object-fit:contain;background:#000;">
+            <source src="behind-the-scenes-prototyping.mp4" type="video/mp4">
+            Your browser does not support the video element.
+          </video>
+        </div>
+
+        <p>
+          Below is a high-level view of the engineering stages and debugging iterations required to make the physical experience reliable:
+        </p>
+
+        <ul class="process-bullets">
+          <li><strong>Individual Component & Breadboard Validation:</strong> Tested the SSD1306 OLED, EC11 rotary encoder interrupts, RGB state transitions, and INMP441 microphone capture independently before merging into the master state machine.</li>
+          <li><strong>Isolating the Audio Pipeline (<code>Isolate → Test → Compare → Tune → Reintegrate</code>):</strong> Early audio playback suffered from low volume, jitter, hoarse vocal distortion, repeated syllables, and incomplete playback. Rather than changing the whole product blindly, I isolated the <code>ESP32 → MAX98357A → Speaker</code> chain.</li>
+          <li><strong>Tuning 24 kHz Raw PCM & Rail Decoupling:</strong> Benchmark comparisons revealed that streaming raw <strong>24 kHz 16-bit mono PCM</strong> from ElevenLabs eliminated on-chip decoding jitter. Tuning DMA buffer alignment and adding <strong>100 µF + 100 nF decoupling capacitors</strong> across the amplifier rails produced clean, resonant vocal delivery.</li>
+          <li><strong>Transitioning from Breadboard to Soldered Perfboard:</strong> To eliminate loose jumper wires, reduce internal volume, and prepare the electronics for the lower cabinet service compartment, all power rails and signal routes were soldered onto a custom perfboard with pluggable headers.</li>
+        </ul>
+
+        <!-- Electronics & Prototyping Process Carousel -->
+        <div class="carousel-box cutting-mat-surface" id="carousel-electronics" style="aspect-ratio: 16/10;">
+          <button class="carousel-btn prev" onclick="moveSlide('carousel-electronics', -1)">‹</button>
+          <button class="carousel-btn next" onclick="moveSlide('carousel-electronics', 1)">›</button>
+          <div class="carousel-track">
+            <div class="carousel-slide" style="padding:0; background:#f3f3f1;">
+              <img src="electronics-soldering.png" alt="Hands soldering and preparing wiring during SYBIL electronics prototyping" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Electronics 01 / Soldering + Wiring</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#f3f3f1;">
+              <img src="electronics-interface-test.jpeg" alt="OLED display and rotary encoder being tested during SYBIL prototyping" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Electronics 02 / Interface Testing</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#f3f3f1;">
+              <img src="electronics-breadboard.jpeg" alt="Breadboard wiring and electronic modules during SYBIL system integration" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Electronics 03 / Breadboard Integration</span>
+            </div>
+          </div>
+          <div class="carousel-dots">
+            <button class="c-dot active" style="border-color:#111;" onclick="goToSlide('carousel-electronics', 0)"></button>
+            <button class="c-dot" style="border-color:#111;" onclick="goToSlide('carousel-electronics', 1)"></button>
+            <button class="c-dot" style="border-color:#111;" onclick="goToSlide('carousel-electronics', 2)"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter-row" id="failures">
+      <div class="chapter-label">When Things Didn't Work<span class="chapter-sub-num">07 / Hardware Setbacks & Iteration</span></div>
+      <div class="chapter-content">
+        <p class="section-lede">Physical prototyping exposed failures that could not be understood from the enclosure or interface alone. This chapter documents the setbacks as part of the design process rather than hiding them from the final story.</p>
+        <article class="failure-entry"><div class="failure-no">FAILURE 01</div><h3>ESP32 Brownout Error</h3><div class="failure-media" style="grid-template-columns:1fr;"><figure class="failure-photo"><img src="failure-esp32-brownout.jpeg" alt="ESP32 brownout error shown during debugging on the serial monitor"><figcaption>Brownout error documented during ESP32 debugging.</figcaption></figure></div><dl><dt>What happened</dt><dd>The previous ESP board repeatedly encountered brownout errors associated with overheating during operation.</dd><dt>Why it mattered</dt><dd>Unreliable controller behaviour interrupted continued hardware development and made the existing board unsuitable for dependable prototyping.</dd><dt>What changed</dt><dd>The previous ESP32 board was replaced with another board.</dd><dt>What was learned</dt><dd>The incident highlighted the importance of reliable hardware operation and thermal considerations during prototyping.</dd></dl></article>
+        <article class="failure-entry"><div class="failure-no">FAILURE 02</div><h3>Speaker Connection Failure</h3><div class="failure-media" style="grid-template-columns:1fr;"><figure class="failure-photo"><img src="failure-speaker.jpeg" alt="Speaker after the connection failure during assembly"><figcaption>Speaker connection failure documented during assembly.</figcaption></figure></div><dl><dt>What happened</dt><dd>The speaker connections were wired incorrectly during assembly, causing the speaker to stop working.</dd><dt>Why it mattered</dt><dd>The audio output is essential to SYBIL's spoken reveal, so the wiring issue blocked further integrated testing of that part of the experience.</dd><dt>What changed</dt><dd>The speaker wiring needed to be revisited and corrected before further testing.</dd><dt>What was learned</dt><dd>The experience highlighted the importance of verifying amplifier and speaker connections during hardware integration.</dd></dl></article>
+      </div>
+    </section>
+
+    <section class="chapter-row" id="conclusion" style="margin-bottom: 2rem;">
+      <div class="chapter-label">
+        Reflection & Conclusion
+        <span class="chapter-sub-num">08 / Reflection</span>
+      </div>
+
+      <div class="chapter-content">
+        <p>
+          <strong>SYBIL</strong> explores how conversational AI can inhabit a physical artefact. By combining the visual language of an oracle cabinet with voice interaction, ambient light, tactile controls, and generative intelligence, the project transforms a normally invisible digital exchange into a deliberate physical ritual.
+        </p>
+
+        <p>
+          By slowing down our interaction with artificial intelligence and engaging our hands, voice, eyes, and ears in physical space, the object shifts AI from an instant utility into a moment of reflection and ceremony. The final 3D-printed SYBIL feels like the inevitable result of every form, interaction, packaging, and engineering decision—not simply an enclosure placed around electronics.
+        </p>
+
+        <!-- Final Reflection Documentation Carousel -->
+        <div class="carousel-box" id="carousel-final" style="aspect-ratio: 16/10; background:#111;">
+          <button class="carousel-btn prev" onclick="moveSlide('carousel-final', -1)">‹</button>
+          <button class="carousel-btn next" onclick="moveSlide('carousel-final', 1)">›</button>
+          <div class="carousel-track">
+            <div class="carousel-slide" style="padding:0; background:#f1efec;">
+              <img src="reflection-final-render.png" alt="Final SYBIL cabinet design render showing front and rear service-access views" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Reflection 01 / Final Design Direction</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#05050a;">
+              <img src="reflection-illuminated-mockup.jpeg" alt="Illuminated physical SYBIL mockup with crystal chamber glowing blue" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Reflection 02 / Illuminated Physical Mockup</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#111;">
+              <img src="reflection-oled-ready.jpeg" alt="OLED display showing system ready and WiFi plus audio OK" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Reflection 03 / System Feedback</span>
+            </div>
+            <div class="carousel-slide" style="padding:0; background:#f2f0ed;">
+              <img src="reflection-crystal-test.jpeg" alt="Illuminated crystal light test during SYBIL prototyping" style="width:100%;height:100%;object-fit:contain;display:block;">
+              <span class="slide-tag">Reflection 04 / Crystal Light Testing</span>
+            </div>
+          </div>
+          <div class="carousel-dots">
+            <button class="c-dot active" onclick="goToSlide('carousel-final', 0)"></button>
+            <button class="c-dot" onclick="goToSlide('carousel-final', 1)"></button>
+            <button class="c-dot" onclick="goToSlide('carousel-final', 2)"></button>
+            <button class="c-dot" onclick="goToSlide('carousel-final', 3)"></button>
+          </div>
+        </div>
+      <h3 class="editorial-kicker">Looking Forward</h3><p>The project reinforced that form, interaction and electronics cannot be resolved independently in a physical AI product. Prototyping made hardware reliability, wiring, packaging and service access part of the design problem—not just engineering details added after the form was complete.</p><p>A future iteration could continue refining the enclosure, internal organisation and interaction through further physical testing. Those opportunities are intentionally framed as future work rather than presented as outcomes that have already been validated.</p></div>
+    </section>
+
+  </main>
+
+  <!-- SCRIPTS FOR 3D PARALLAX, STATE SWITCHING, EXPLODED CAD & CAROUSELS -->
+  <script>
+    // 1. HERO 3D PARALLAX TILT
+    const heroUnit = document.getElementById('heroUnit3D');
+    document.addEventListener('mousemove', (e) => {
+      const rx = (window.innerHeight / 2 - e.clientY) / 36;
+      const ry = (e.clientX - window.innerWidth / 2) / 32;
+      const clampX = Math.max(-14, Math.min(14, rx));
+      const clampY = Math.max(-16, Math.min(16, ry));
+      heroUnit.style.transform = `rotateX(${clampX}deg) rotateY(${clampY}deg)`;
+    });
+
+    // 2. HERO STATE SWITCHER (Subtle Diffused Crystal States)
+    const heroStates = [
+      { core: '#e6dcf5', halo: 'rgba(200, 175, 245, 0.55)', l1: 'PRESS TO SPEAK', l2: 'READY · VIOLET', deg: 0 },
+      { core: '#d4f1f9', halo: 'rgba(155, 225, 250, 0.6)',  l1: 'LISTENING...',   l2: 'MIC RX · BLUE',  deg: 90 },
+      { core: '#cbb4f0', halo: 'rgba(170, 130, 235, 0.6)',  l1: 'CONSULTING...',  l2: 'AI · PURPLE',    deg: 180 },
+      { core: '#fae5b8', halo: 'rgba(245, 205, 125, 0.65)', l1: 'TODAY: DESTINY', l2: 'VOICE · GOLD',   deg: 270 }
+    ];
+    let currentHeroIdx = 0;
+
+    function setHeroState(index, pillBtn) {
+      currentHeroIdx = index;
+      const st = heroStates[index];
+      document.documentElement.style.setProperty('--crystal-core', st.core);
+      document.documentElement.style.setProperty('--crystal-halo', st.halo);
+      document.getElementById('heroOled1').textContent = st.l1;
+      document.getElementById('heroOled2').textContent = st.l2;
+      document.getElementById('heroKnob').style.transform = `rotate(${st.deg}deg)`;
+
+      document.querySelectorAll('.h-pill').forEach((p, i) => {
+        p.classList.toggle('active', i === index);
+      });
+    }
+
+    function cycleHeroState() {
+      const next = (currentHeroIdx + 1) % heroStates.length;
+      const pills = document.querySelectorAll('.h-pill');
+      setHeroState(next, pills[next]);
+    }
+
+    // 3. INTERACTIVE 3D EXPLODED CAD STACK
+    function updateCadStack(val) {
+      document.getElementById('cadExplodeLabel').textContent = `Separation: ${val}%`;
+      const stepGap = (val / 100) * 52;
+      document.querySelectorAll('.iso-plate').forEach(plate => {
+        const idx = parseFloat(plate.getAttribute('data-idx'));
+        const z = (idx - 2.5) * stepGap;
+        plate.style.transform = `translateZ(${z}px)`;
+      });
+    }
+    if (document.getElementById('cadStack3D')) updateCadStack(50);
+
+    // 4. MULTI-INSTANCE CAROUSEL ENGINE
+    const carouselState = {};
+
+    function updateCarouselUI(id) {
+      const box = document.getElementById(id);
+      const track = box.querySelector('.carousel-track');
+      const dots = box.querySelectorAll('.c-dot');
+      const idx = carouselState[id] || 0;
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    function moveSlide(id, dir) {
+      const box = document.getElementById(id);
+      const total = box.querySelectorAll('.carousel-slide').length;
+      if (carouselState[id] === undefined) carouselState[id] = 0;
+      carouselState[id] = (carouselState[id] + dir + total) % total;
+      updateCarouselUI(id);
+    }
+
+    function goToSlide(id, index) {
+      carouselState[id] = index;
+      updateCarouselUI(id);
+    }
+    const btsPrototypeVideo = document.getElementById('btsPrototypeVideo');
+    if (btsPrototypeVideo) {
+      btsPrototypeVideo.defaultPlaybackRate = 0.8;
+      btsPrototypeVideo.playbackRate = 0.8;
+    }
+  </script>
+</body>
+</html>
